@@ -1,0 +1,39 @@
+name: Build and test
+
+on: [push, pull_request]
+
+jobs:
+  maven:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B verify
+      - run: mvn -B dependency:tree -DoutputFile=target/dependency-tree.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocks4mic-plugin
+          path: |
+            target/Blocks4Mic_Appose.jar
+            target/dependency-tree.txt
+  python:
+    runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      MPLCONFIGDIR: /tmp/blocks4mic-matplotlib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            src/main/payload/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libopengl0
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q

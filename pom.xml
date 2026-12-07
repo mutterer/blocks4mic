@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.scijava</groupId>
+        <artifactId>pom-scijava</artifactId>
+        <version>45.1.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>org.blocks4mic</groupId>
+    <artifactId>blocks4mic</artifactId>
+    <version>0.3.0-SNAPSHOT</version>
+    <name>Blocks4Mic</name>
+    <description>Visual microscopy workflows hosted by Fiji, with an Appose Python and Blockly interface.</description>
+    <url>https://github.com/mutterer/blocks4mic</url>
+    <inceptionYear>2026</inceptionYear>
+    <organization>
+        <name>Blocks4Mic</name>
+        <url>https://github.com/mutterer</url>
+    </organization>
+    <licenses>
+        <license>
+            <name>BSD 2-Clause License</name>
+            <url>https://opensource.org/license/bsd-2-clause</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <id>mutterer</id>
+            <name>Jerome Mutterer</name>
+            <url>https://github.com/mutterer</url>
+            <roles><role>developer</role><role>maintainer</role></roles>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:https://github.com/mutterer/blocks4mic.git</connection>
+        <developerConnection>scm:git:git@github.com:mutterer/blocks4mic.git</developerConnection>
+        <tag>HEAD</tag>
+        <url>https://github.com/mutterer/blocks4mic</url>
+    </scm>
+    <issueManagement>
+        <system>GitHub Issues</system>
+        <url>https://github.com/mutterer/blocks4mic/issues</url>
+    </issueManagement>
+    <ciManagement>
+        <system>GitHub Actions</system>
+        <url>https://github.com/mutterer/blocks4mic/actions</url>
+    </ciManagement>
+
+    <properties>
+        <scijava.jvm.version>11</scijava.jvm.version>
+        <package-name>org.blocks4mic</package-name>
+        <license.licenseName>bsd_2</license.licenseName>
+        <license.copyrightOwners>Jerome Mutterer</license.copyrightOwners>
+        <appose.version>0.12.0</appose.version>
+        <project.build.outputTimestamp>2026-11-23T00:00:00Z</project.build.outputTimestamp>
+    </properties>
+
+    <dependencies>
+        <!-- Versions are managed by SciJava, except Appose's required host API. -->
+        <dependency>
+            <groupId>net.imagej</groupId>
+            <artifactId>ij</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apposed</groupId>
+            <artifactId>appose</artifactId>
+            <version>${appose.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy-json</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>net.imagej</groupId>
+            <artifactId>ij1-patcher</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <repositories>
+        <repository>
+            <id>scijava.public</id>
+            <url>https://maven.scijava.org/content/groups/public</url>
+        </repository>
+    </repositories>
+
+    <build>
+        <finalName>Blocks4Mic_Appose</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-rules</id>
+                        <configuration>
+                            <rules>
+                                <requireElements>
+                                    <!-- No separate contributor roster or mailing list exists. -->
+                                    <elements combine.self="override">
+                                        <element>name</element>
+                                        <element>description</element>
+                                        <element>url</element>
+                                        <element>inceptionYear</element>
+                                        <element>organization</element>
+                                        <element>licenses</element>
+                                        <element>developers</element>
+                                        <element>scm</element>
+                                        <element>issueManagement</element>
+                                        <element>ciManagement</element>
+                                    </elements>
+                                </requireElements>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>embed-python-application</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.outputDirectory}"/>
+                                <zip destfile="${project.build.outputDirectory}/blocks4mic-payload.zip"
+                                     modificationtime="${project.build.outputTimestamp}">
+                                    <zipfileset dir="${project.basedir}/src/main/python" prefix="python"
+                                                excludes="**/__pycache__/**,**/*.pyc"/>
+                                    <zipfileset dir="${project.basedir}/src/main/python-vendor" prefix="vendor"
+                                                excludes="**/__pycache__/**,**/*.pyc"/>
+                                    <zipfileset dir="${project.basedir}/src/main/payload"/>
+                                    <zipfileset dir="${project.basedir}"
+                                                includes="README.md,LICENSE,THIRD_PARTY_NOTICES.md"/>
+                                </zip>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

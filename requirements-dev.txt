@@ -1,0 +1,2 @@
+-r src/main/payload/requirements.txt
+pytest>=8

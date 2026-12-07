@@ -1,0 +1,9 @@
+# Blocks4Mic: Introducing Smart Microscopy Through Visual Programming
+
+Smart microscopy connects image acquisition, analysis, and automated decisions, allowing experiments to respond to what the microscope observes. For beginners, however, combining these elements can be challenging, especially when learning microscopy and programming at the same time. This talk introduces Blocks4Mic as an educational tool that makes these concepts accessible through visual, block-based experiment design.
+
+Blocks4Mic builds on two robust foundations: Micro-Manager and Blockly. It draws on Micro-Manager’s established microscope control and device-adapter infrastructure, while using Blockly’s visual programming environment to make experimental logic tangible. By building on their complementary strengths, Blocks4Mic lets learners assemble microscopy workflows from connected blocks, making the sequence of actions, repeated operations, and conditional decisions visible.
+
+The talk will follow a progression from acquiring a first image to constructing workflows that combine stage positions, channels, Z planes, and time points. It will then introduce the central idea of image-guided experimentation: acquire an image, analyze it, and use the results to guide the next acquisition. Simulated images provide a starting point for exploring these ideas without requiring access to a physical microscope. Python processing blocks offer a path toward more advanced image analysis as learners develop their skills.
+
+Beyond operating an instrument, Blocks4Mic provides a setting for teaching computational thinking in an experimental context. Learners can explore variables, loops, conditions, and feedback while connecting each concept to a concrete microscopy task. The aim is to help beginners understand how an automated experiment works, express their own experimental ideas, and take their first steps toward adaptive microscopy.

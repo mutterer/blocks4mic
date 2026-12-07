@@ -1,0 +1,7 @@
+appose==0.12.0
+numpy>=1.26,<3
+scipy>=1.12,<2
+tifffile>=2024.1
+matplotlib>=3.8,<4
+PySide6>=6.7,<7
+pycromanager>=1.0,<2

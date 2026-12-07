@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blocks4Mic - Blocks programming for Smart Microscopy</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/blockly_compressed.js"></script>
+<script src="vendor/msg/en.js"></script>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script defer src="editor.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">B<span>▧</span></span><div><h1>Blocks4Mic</h1><span class="tagline">Blocks programming for Smart Microscopy</span></div></div>
+  <nav><button id="new-workflow">New workflow</button><button id="example">Example</button><button id="open">Open</button><button id="save">Save as…</button><button id="images">Images</button><button id="outputs" disabled>Outputs</button><span class="divider"></span><button id="stop" class="stop">■ Stop</button><button id="run" class="run">▶ Run experiment</button></nav>
+</header>
+<div class="workspace-heading"><div><span class="eyebrow">EXPERIMENT BUILDER</span><span class="hint">Nest loops. Set your coordinates. Acquire.</span></div><div class="connection-status"><span id="camera-source" class="source"></span><button id="source" class="source" disabled>Micro-Manager · checking…</button></div></div>
+<main id="blockly"></main>
+<section class="setup">
+  <div class="setup-panel channels-panel">
+    <div class="section-heading"><div><h2>Channel &amp; Objective</h2><p id="channel-hint">Presets from your microscope configuration</p></div><button id="presets">↻ Read MM presets</button></div>
+    <div id="channels" class="channels"></div>
+  </div>
+  <div class="setup-panel positions-panel">
+    <div class="section-heading"><div><h2>Positions <span class="unit">µm</span></h2><p>Coordinates used by every positions loop</p></div><div><button id="capture">＋ Current position</button><button id="add-position" title="Add an editable XYZ row">＋ Row</button></div></div>
+    <div class="position-scroll"><table><thead><tr><th>Name</th><th>X</th><th>Y</th><th>Z</th><th></th></tr></thead><tbody id="positions"></tbody></table></div>
+  </div>
+</section>
+<footer><div><span id="status-dot" class="status-dot"></span><strong id="status">Ready</strong><span id="detail">Choose blocks from the toolbox to build an experiment.</span></div><span id="autosave">Autosaved locally</span></footer>
+<div id="experiment-alerts" aria-live="polite"></div>
+<div id="message" role="alert" hidden></div>
+<dialog id="python-dialog">
+  <div class="dialog-heading"><div><h2>Python image processing</h2><p>Edit this block's code. Assign <code>image</code> for preview and <code>result</code> for outputs.</p></div><button id="python-close">×</button></div>
+  <div class="python-editor">
+    <pre id="python-highlight" aria-hidden="true"></pre>
+    <textarea id="python-code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Python image processing code"></textarea>
+  </div>
+  <div class="python-help"><code>image · rgb_image · np · ndimage · metadata · payload · inputs</code><span>Scripts run with your account permissions in a separate process.</span></div>
+  <div class="dialog-actions"><button id="python-sample">Load object-detection sample</button><button id="python-apply" class="run">Apply code</button></div>
+</dialog>
+<dialog id="fiji-dialog">
+  <div class="dialog-heading"><div><h2>Fiji image processing</h2><p>The current image is transferred in memory and selected for hidden batch processing. No <code>open()</code> call is needed.</p></div><button id="fiji-close">×</button></div>
+  <textarea id="fiji-code" spellcheck="false" wrap="off" aria-label="Fiji image processing macro"></textarea>
+  <div class="python-help"><code>results = "{\"number_of_objects\":3}";</code><span>Assign a JSON dictionary string to results. Runs in the host Fiji instance.</span></div>
+  <div class="dialog-actions"><button id="fiji-sample">Load Find Maxima sample</button><button id="fiji-apply" class="run">Apply macro</button></div>
+</dialog>
+<dialog id="outputs-dialog">
+  <div class="dialog-heading"><div><h2>Processing outputs</h2><p>The latest Python or Fiji result: object counts, positions, and other values.</p></div><button id="outputs-close">×</button></div>
+  <pre id="outputs-json"></pre>
+  <div class="dialog-actions"><span class="empty">Pixel coordinates require calibration before stage movement.</span><button id="outputs-save">Save JSON…</button></div>
+</dialog>
+</body>
+</html>
