@@ -199,7 +199,7 @@
             {kind:'block',type:'current_position'},{kind:'block',type:'move_position'},{kind:'block',type:'move_relative'},{kind:'block',type:'move_absolute'}]},
         {kind:'category',name:'Camera',colour:'#308b9f',contents:[{kind:'block',type:'camera_acquire'},{kind:'block',type:'camera_acquire_current'},{kind:'block',type:'nd_builder'}]},
         {kind:'category',name:'Image processing',colour:'#4b9474',contents:[{kind:'block',type:'python_processing'},{kind:'block',type:'fiji_processing'},{kind:'block',type:'show_in_fiji',inputs:{IMAGE:{block:{type:'current_image'}}}},{kind:'block',type:'current_image'},{kind:'block',type:'python_result'}]},
-        {kind:'store_category',name:'Store',colour:'#8a6aab',contents:[]}
+        {kind:'store_category',name:'Store',colour:'#ff7900',contents:[]}
     ]};
     let storeEntries = [], storeLoaded = false, storeLoading = false, storeVisible = [];
     function storeCategoryName(path) {
@@ -255,8 +255,15 @@
         byId('store-status').textContent = `${storeEntries.length} blocks available.` + (event.errors.length ? ' Some entries could not be loaded: '+event.errors.join('; ') : '');
         renderStore();
     }
-    function addStoreBlock() {
+    let pendingStoreEntry = null;
+    function confirmStoreBlock() {
         const entry = storeVisible[Number(byId('store-blocks').value)];
+        if (!entry) return;
+        pendingStoreEntry = entry;
+        byId('store-confirm-block').textContent = `${entry.title} — ${entry.author}`;
+        byId('store-confirm-dialog').showModal();
+    }
+    function addStoreBlock(entry) {
         if (!entry) return;
         function prepare(block) {
             if (!Blockly.Blocks[block.type]) throw new Error('This block needs a newer Blocks4Mic version: '+block.type);
@@ -642,7 +649,17 @@
             componentStyles:{workspaceBackgroundColour:'#fbfdfe',toolboxBackgroundColour:'#f9fbfd',toolboxForegroundColour:'#40586d',flyoutBackgroundColour:'#edf2f6',flyoutForegroundColour:'#40586d',scrollbarColour:'#a9bbc9',insertionMarkerColour:'#147d70',insertionMarkerOpacity:.3},
             fontStyle:{family:'Segoe UI, Arial, sans-serif',size:12}});
         class StoreCategory extends Blockly.ToolboxCategory {
-            setSelected(selected) { super.setSelected(selected); if (selected) setTimeout(openStore,0); }
+            init() {
+                super.init();
+                this.getDiv().addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault(); event.stopPropagation(); openStore();
+                    }
+                });
+            }
+            // Focus restoration and hover can select a category without an
+            // intentional activation. Only a click or Enter/Space opens Store.
+            onClick() { setTimeout(openStore,0); }
         }
         Blockly.registry.register(Blockly.registry.Type.TOOLBOX_ITEM, 'store_category', StoreCategory);
         workspace = Blockly.inject('blockly',{toolbox,theme,renderer:'zelos',media:'vendor/media/',sounds:false,
@@ -655,7 +672,15 @@
         byId('store-category').addEventListener('change', renderStore);
         byId('store-search').addEventListener('input', renderStore);
         byId('store-blocks').addEventListener('change', renderStoreDetails);
-        byId('store-add').addEventListener('click', addStoreBlock);
+        byId('store-add').addEventListener('click', confirmStoreBlock);
+        byId('store-confirm-cancel').addEventListener('click', () => byId('store-confirm-dialog').close());
+        byId('store-confirm-dialog').addEventListener('close', () => { if (!byId('store-confirm-dialog').open) pendingStoreEntry = null; });
+        byId('store-confirm-add').addEventListener('click', () => {
+            const entry = pendingStoreEntry;
+            pendingStoreEntry = null;
+            byId('store-confirm-dialog').close();
+            addStoreBlock(entry);
+        });
         workspace.registerButtonCallback('REFRESH_DEVICES', () => desktop.readDevices());
         loadProject(boot.project);
         desktop.readDevices();

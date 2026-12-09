@@ -56,5 +56,12 @@
   <div class="store-columns"><label>Available blocks<select id="store-blocks" size="10" aria-label="Available store blocks"></select></label><section><h3 id="store-title">Select a block</h3><p id="store-author"></p><p id="store-path"></p><p id="store-description"></p><details><summary>View block code</summary><pre id="store-code"></pre></details></section></div>
   <div class="dialog-actions"><span>Imported blocks remain editable in your workflow.</span><button id="store-add" class="run" disabled>Add to workspace</button></div>
 </dialog>
+<dialog id="store-confirm-dialog" aria-labelledby="store-confirm-heading" aria-describedby="store-security-warning">
+  <div class="dialog-heading"><h2 id="store-confirm-heading">Add this store block?</h2></div>
+  <p id="store-confirm-block"></p>
+  <p id="store-security-warning"><strong>Security warning:</strong> Store blocks can contain arbitrary Python or Fiji code. The code is not sandboxed. When run, it has your account's permissions and may read, modify or delete files, access the network, and control connected microscope hardware. Only add code you trust, and review it before running.</p>
+  <p>Adding the block does not run it.</p>
+  <div class="dialog-actions"><button id="store-confirm-cancel" autofocus>Cancel</button><button id="store-confirm-add" class="run">Add block</button></div>
+</dialog>
 </body>
 </html>

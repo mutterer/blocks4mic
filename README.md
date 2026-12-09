@@ -122,9 +122,13 @@ for more on nesting and image references.
 
 ## Shared block store
 
-Select **Store** in the toolbox to browse [mutterer/blocks4mic-store](https://github.com/mutterer/blocks4mic-store).
+Click the bright-orange **Store** category in the toolbox (or activate it with
+Enter/Space) to browse [mutterer/blocks4mic-store](https://github.com/mutterer/blocks4mic-store).
 Choose a category or search by title, author, or description, review the code,
-then select **Add to workspace**. The block is attached after the selected block
+then select **Add to workspace**. A security confirmation explains that blocks
+contain arbitrary, unsandboxed code which can access files, the network, and
+connected hardware when run. **Cancel** leaves the canvas unchanged; **Add block**
+confirms the import. The block is attached after the selected block
 when its next connection is free, or appended to the experiment when nothing is
 selected. Imported blocks stay editable. Adding a block does not execute it.
 
