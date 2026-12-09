@@ -198,8 +198,100 @@
         {kind:'category',name:'Stage',colour:'#b6844c',contents:[
             {kind:'block',type:'current_position'},{kind:'block',type:'move_position'},{kind:'block',type:'move_relative'},{kind:'block',type:'move_absolute'}]},
         {kind:'category',name:'Camera',colour:'#308b9f',contents:[{kind:'block',type:'camera_acquire'},{kind:'block',type:'camera_acquire_current'},{kind:'block',type:'nd_builder'}]},
-        {kind:'category',name:'Image processing',colour:'#4b9474',contents:[{kind:'block',type:'python_processing'},{kind:'block',type:'fiji_processing'},{kind:'block',type:'show_in_fiji',inputs:{IMAGE:{block:{type:'current_image'}}}},{kind:'block',type:'current_image'},{kind:'block',type:'python_result'}]}
+        {kind:'category',name:'Image processing',colour:'#4b9474',contents:[{kind:'block',type:'python_processing'},{kind:'block',type:'fiji_processing'},{kind:'block',type:'show_in_fiji',inputs:{IMAGE:{block:{type:'current_image'}}}},{kind:'block',type:'current_image'},{kind:'block',type:'python_result'}]},
+        {kind:'store_category',name:'Store',colour:'#8a6aab',contents:[]}
     ]};
+    let storeEntries = [], storeLoaded = false, storeLoading = false, storeVisible = [];
+    function storeCategoryName(path) {
+        return path.split('/').map(part => part.replace(/-/g,' ').replace(/\b\w/g, c => c.toUpperCase())).join(' / ');
+    }
+    function renderStoreDetails() {
+        const entry = storeVisible[Number(byId('store-blocks').value)];
+        byId('store-add').disabled = !entry;
+        byId('store-title').textContent = entry ? entry.title : 'Select a block';
+        byId('store-author').textContent = entry ? `By ${entry.author} · version ${entry.version}` : '';
+        byId('store-description').textContent = entry ? entry.description : '';
+        byId('store-path').textContent = entry ? storeCategoryName(entry.category) : '';
+        byId('store-code').textContent = entry ? (entry.block.extraState?.code || JSON.stringify(entry.block,null,2)) : '';
+    }
+    function renderStore() {
+        const category = byId('store-category').value;
+        const search = byId('store-search').value.toLowerCase();
+        storeVisible = storeEntries.filter(entry => (!category || entry.category === category || entry.category.startsWith(category+'/')) &&
+            `${entry.title} ${entry.author} ${entry.description} ${entry.category}`.toLowerCase().includes(search));
+        byId('store-blocks').replaceChildren();
+        storeVisible.forEach((entry,index) => {
+            const option = document.createElement('option'); option.value = String(index); option.textContent = entry.title;
+            byId('store-blocks').append(option);
+        });
+        if (storeVisible.length) byId('store-blocks').selectedIndex = 0;
+        renderStoreDetails();
+    }
+    function refreshStore() {
+        if (storeLoading) return;
+        storeLoading = true;
+        byId('store-status').textContent = 'Loading blocks from GitHub…';
+        byId('store-refresh').disabled = true;
+        desktop.readStore();
+    }
+    function openStore() {
+        if (!byId('store-dialog').open) byId('store-dialog').showModal();
+        if (!storeLoaded) refreshStore();
+    }
+    function receiveStore(event) {
+        storeLoading = false; byId('store-refresh').disabled = false;
+        if (!event.ok) { byId('store-status').textContent = 'Could not load the store: '+event.error+'. Check your connection and try Refresh.'; return; }
+        storeLoaded = true; storeEntries = event.blocks;
+        const categories = new Set();
+        storeEntries.forEach(entry => {
+            const parts = entry.category.split('/');
+            parts.forEach((_,index) => categories.add(parts.slice(0,index+1).join('/')));
+        });
+        byId('store-category').replaceChildren();
+        const all = document.createElement('option'); all.value = ''; all.textContent = 'All categories'; byId('store-category').append(all);
+        [...categories].sort().forEach(path => {
+            const option = document.createElement('option'); option.value = path; option.textContent = storeCategoryName(path); byId('store-category').append(option);
+        });
+        byId('store-status').textContent = `${storeEntries.length} blocks available.` + (event.errors.length ? ' Some entries could not be loaded: '+event.errors.join('; ') : '');
+        renderStore();
+    }
+    function addStoreBlock() {
+        const entry = storeVisible[Number(byId('store-blocks').value)];
+        if (!entry) return;
+        function prepare(block) {
+            if (!Blockly.Blocks[block.type]) throw new Error('This block needs a newer Blocks4Mic version: '+block.type);
+            delete block.id;
+            if (['python_processing','fiji_processing'].includes(block.type) && block.fields) delete block.fields.TIMEOUT;
+            Object.values(block.inputs || {}).forEach(input => { if (input.block) prepare(input.block); if (input.shadow) prepare(input.shadow); });
+            if (block.next?.block) prepare(block.next.block);
+        }
+        try {
+            const definition = clone(entry.block); prepare(definition);
+            definition.data = JSON.stringify({store:{id:entry.id,title:entry.title,author:entry.author,description:entry.description,version:entry.version,repository:entry.repository,path:entry.path}});
+            let selected = Blockly.getSelected();
+            if (!selected || selected.workspace !== workspace) {
+                const heads = workspace.getTopBlocks(false).filter(block => block.type === 'experiment');
+                if (heads.length === 1) {
+                    selected = heads[0];
+                    while (selected.getNextBlock()) selected = selected.getNextBlock();
+                }
+            }
+            Blockly.Events.setGroup(true);
+            let block;
+            try {
+                block = Blockly.serialization.blocks.append(definition, workspace);
+                if (selected?.workspace === workspace && selected.nextConnection && !selected.nextConnection.isConnected() && block.previousConnection) {
+                    selected.nextConnection.connect(block.previousConnection);
+                } else {
+                    const metrics = workspace.getMetrics(); block.moveBy(metrics.viewLeft+40, metrics.viewTop+40);
+                }
+                block.select();
+            } finally { Blockly.Events.setGroup(false); }
+            byId('store-dialog').close(); workspace.centerOnBlock(block.id); autosave();
+            message('Added '+entry.title+'. Its code is available in the processing editor.');
+        } catch (error) { byId('store-status').textContent = error.message; }
+    }
+
     function exampleWorkspace() {
         const acquire = {type:'camera_acquire',fields:{EXPOSURE:50,SAVE:true},next:{block:{type:'python_processing'}}};
         const z = {type:'loop_z',fields:{COUNT:3,START:-1,STEP:1,MODE:'relative'},inputs:{DO:{block:acquire}}};
@@ -412,6 +504,7 @@
     }
     function onEvent(text) {
         const event = JSON.parse(text);
+        if (event.kind === 'store') { receiveStore(event); return; }
         if (event.kind === 'mm_connection') {
             const becameOnline = mmConnection.state !== 'online' && event.state === 'online';
             mmConnection = {state:event.state,message:event.message}; renderSource();
@@ -548,10 +641,21 @@
         const theme = Blockly.Theme.defineTheme('enderblocks', {base:Blockly.Themes.Classic,
             componentStyles:{workspaceBackgroundColour:'#fbfdfe',toolboxBackgroundColour:'#f9fbfd',toolboxForegroundColour:'#40586d',flyoutBackgroundColour:'#edf2f6',flyoutForegroundColour:'#40586d',scrollbarColour:'#a9bbc9',insertionMarkerColour:'#147d70',insertionMarkerOpacity:.3},
             fontStyle:{family:'Segoe UI, Arial, sans-serif',size:12}});
+        class StoreCategory extends Blockly.ToolboxCategory {
+            setSelected(selected) { super.setSelected(selected); if (selected) setTimeout(openStore,0); }
+        }
+        Blockly.registry.register(Blockly.registry.Type.TOOLBOX_ITEM, 'store_category', StoreCategory);
         workspace = Blockly.inject('blockly',{toolbox,theme,renderer:'zelos',media:'vendor/media/',sounds:false,
             grid:{spacing:24,length:2,colour:'#dce6ed',snap:false},trashcan:true,
             zoom:{controls:true,wheel:false,startScale:.85,maxScale:1.5,minScale:.001},
             move:{scrollbars:true,drag:true,wheel:true}});
+        byId('store-close').addEventListener('click', () => byId('store-dialog').close());
+        byId('store-dialog').addEventListener('close', () => workspace.getToolbox().clearSelection());
+        byId('store-refresh').addEventListener('click', refreshStore);
+        byId('store-category').addEventListener('change', renderStore);
+        byId('store-search').addEventListener('input', renderStore);
+        byId('store-blocks').addEventListener('change', renderStoreDetails);
+        byId('store-add').addEventListener('click', addStoreBlock);
         workspace.registerButtonCallback('REFRESH_DEVICES', () => desktop.readDevices());
         loadProject(boot.project);
         desktop.readDevices();
@@ -645,7 +749,7 @@
         });
         function getProjectWithExample() { return {...getProject(),workspace:exampleWorkspace()}; }
         desktop.event.connect(onEvent);
-        window.enderblocks = {workspace,compileProgram,getProject,loadProject,openPython,openFiji,get source(){return state.source;},ready:true};
+        window.enderblocks = {workspace,openStore,compileProgram,getProject,loadProject,openPython,openFiji,get source(){return state.source;},ready:true};
         byId('stop').disabled = true;
         autosave();
         console.log('Blocks4Mic Blockly workspace ready');

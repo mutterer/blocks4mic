@@ -121,3 +121,7 @@ The script backs up an existing JAR and recognized legacy payload folder under
 the user cache, deploys `target/Blocks4Mic_Appose.jar`, and removes only that legacy
 folder. Other plugins are untouched. Restart Fiji after upgrading loaded Java
 classes. Removing the JAR does not remove its environment or saved workflows.
+
+## Shared block store
+
+`enderblocks/store.py` reads the public `mutterer/blocks4mic-store` main branch, resolves it to a commit, and derives categories from JSON file paths. Each entry has schema version 1, ID/title/author/description/version, and a single serialized Blockly `block`. A dedicated Bridge executor fetches the catalogue away from the Qt thread and reports results through the normal queued event channel. Import uses Blockly serialization, retains entry provenance in block data, and never runs downloaded code. `tests/test_store.py` covers schema errors, revision pinning, asynchronous delivery, and the actual Qt/Blockly dialog; the GUI check uses a local fixture catalogue and no hardware or network.

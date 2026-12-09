@@ -120,6 +120,26 @@ The Matplotlib preview shows a maximum-intensity projection over C/Z/T with
 See the [nD builder guide](docs/USER_GUIDE.md#building-multidimensional-images)
 for more on nesting and image references.
 
+## Shared block store
+
+Select **Store** in the toolbox to browse [mutterer/blocks4mic-store](https://github.com/mutterer/blocks4mic-store).
+Choose a category or search by title, author, or description, review the code,
+then select **Add to workspace**. The block is attached after the selected block
+when its next connection is free, or appended to the experiment when nothing is
+selected. Imported blocks stay editable. Adding a block does not execute it.
+
+The initial store includes **Find Maxima (Fiji)** and **Object detection (Python)**.
+Each JSON entry contains a single serialized block with a stable ID, title,
+author, description, and version. Repository folders define categories; adding
+more entries does not require updating a catalogue. The store README documents
+the format for contributors.
+
+Browsing requires an internet connection and uses GitHub's public API. The dialog
+reports network errors and offers **Refresh**. Each load uses a single repository
+revision; invalid entries are skipped with an explanation. Imported code and
+source metadata are saved in the workflow, so running saved workflows does not
+require network access and later store updates do not silently replace code.
+
 ## Processing inputs and outputs
 
 Processing follows the connected workflow, for example:

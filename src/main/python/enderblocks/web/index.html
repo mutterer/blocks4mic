@@ -49,5 +49,12 @@
   <pre id="outputs-json"></pre>
   <div class="dialog-actions"><span class="empty">Pixel coordinates require calibration before stage movement.</span><button id="outputs-save">Save JSON…</button></div>
 </dialog>
+<dialog id="store-dialog" aria-labelledby="store-heading">
+  <div class="dialog-heading"><div><h2 id="store-heading">Blocks4Mic Store</h2><p>Browse shared blocks from mutterer/blocks4mic-store. Adding a block does not run it.</p></div><button id="store-close" aria-label="Close store">×</button></div>
+  <div class="store-filters"><label>Category<select id="store-category"><option value="">All categories</option></select></label><label>Search<input id="store-search" type="search" placeholder="Title, author, or description"></label><button id="store-refresh">Refresh</button></div>
+  <p id="store-status" role="status">Choose a block to view its description and code.</p>
+  <div class="store-columns"><label>Available blocks<select id="store-blocks" size="10" aria-label="Available store blocks"></select></label><section><h3 id="store-title">Select a block</h3><p id="store-author"></p><p id="store-path"></p><p id="store-description"></p><details><summary>View block code</summary><pre id="store-code"></pre></details></section></div>
+  <div class="dialog-actions"><span>Imported blocks remain editable in your workflow.</span><button id="store-add" class="run" disabled>Add to workspace</button></div>
+</dialog>
 </body>
 </html>

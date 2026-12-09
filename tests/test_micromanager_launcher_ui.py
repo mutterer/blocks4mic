@@ -24,6 +24,7 @@ def ui(tmp_path):
     parent.cleaned = True
     bridge.mm_pool.shutdown(wait=True, cancel_futures=True)
     bridge.pool.shutdown(wait=True, cancel_futures=True)
+    bridge.store_pool.shutdown(wait=True, cancel_futures=True)
     app.processEvents()
     engine.close()
     parent.close()

@@ -15,6 +15,7 @@ from enderblocks.preview import Preview
 from .runtime import BlocksEngine, SIM_CHANNELS, working_directory_path
 from .samples import OBJECT_DETECTION
 from .fiji import RESULTS_MACRO
+from .store import list_blocks
 from .micromanager import MicroManagerConnection
 
 
@@ -87,6 +88,8 @@ class Bridge(QObject):
         self.mm_connection = MicroManagerConnection(mm_launcher) if mm_launcher else MicroManagerConnection()
         self.on_mm_launcher_success = None
         self.mm_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='Blocks4Mic-MM-status')
+        self.store_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='Blocks4Mic-store')
+        self.store_future = None
         self.mm_future = None
         self.mm_launch_future = None
         self.resultReady.connect(self.event.emit)
@@ -187,6 +190,21 @@ class Bridge(QObject):
     def source_changed(self):
         self.project['source'] = self.preview.source.currentData()
         self.emit_event('source', source=self.project['source'])
+
+    @Slot()
+    def readStore(self):
+        if self.store_future is not None and not self.store_future.done():
+            return
+        def work():
+            try:
+                return {'kind':'store', 'ok':True, **list_blocks()}
+            except Exception as error:
+                return {'kind':'store', 'ok':False, 'error':str(error)}
+        self.store_future = self.store_pool.submit(work)
+        def finished(future):
+            if not future.cancelled() and not getattr(self.parent(), 'cleaned', False):
+                self.resultReady.emit(json.dumps(future.result()))
+        self.store_future.add_done_callback(finished)
 
     @Slot(result=str)
     def bootstrap(self):
@@ -400,6 +418,7 @@ class Window(QMainWindow):
         self.engine.close()
         self.bridge.pool.shutdown(wait=False, cancel_futures=True)
         self.bridge.mm_pool.shutdown(wait=False, cancel_futures=True)
+        self.bridge.store_pool.shutdown(wait=False, cancel_futures=True)
 
     def closeEvent(self, event):
         self.cleanup()
